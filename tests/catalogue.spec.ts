@@ -21,4 +21,19 @@ test.describe('F1 Product catalogue', () => {
       expect(card.href, `link of "${card.title}"`).toMatch(/^\/p\/[A-Z0-9]{7}-/);
     }
   });
+
+  test('TC-02 "Sve kategorije" menu shows a category\'s subcategories on hover', async ({ header }) => {
+    await header.open('/');
+    await header.megaToggle.click();
+    await expect(header.megaToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(header.megaMenu).toBeVisible();
+
+    const root = header.megaRoot('Kućanski aparati');
+    await root.hover();
+    await expect(root).toHaveAttribute('aria-expanded', 'true');
+    const panel = await header.panelOf(root);
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText('Pogledaj sve u kategoriji Kućanski aparati');
+    await expect(panel.getByRole('link', { name: /Usisivači/ }).first()).toBeVisible();
+  });
 });
