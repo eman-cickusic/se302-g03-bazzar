@@ -19,6 +19,20 @@ jobs:
       # Chromium must run headed (the site blocks the headless shell), so give it a virtual display.
       - name: Run the five smoke cases
         run: xvfb-run --auto-servernum npx playwright test --project=chromium --grep @smoke
+      # Blocked tests are skipped, not passed: list them on the run page so a green run cannot hide them.
+      - name: Summarise results
+        if: ${{ !cancelled() }}
+        run: |
+          node -e '
+            const r = require("./test-results/results.json");
+            const rows = [];
+            const walk = (s) => { for (const sp of s.specs || []) for (const t of sp.tests) for (const res of t.results) rows.push({ title: sp.title, status: res.status, blocked: (t.annotations.find((a) => a.type === "blocked") || {}).description }); (s.suites || []).forEach(walk); };
+            r.suites.forEach(walk);
+            const md = ["| Test | Result |", "| --- | --- |", ...rows.map((x) => "| " + x.title + " | " + (x.blocked ? "BLOCKED: " + x.blocked : x.status) + " |")].join("\n");
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
+            const n = rows.filter((x) => x.blocked).length;
+            if (n) console.log("::warning::" + n + " of " + rows.length + " smoke tests BLOCKED by Cloudflare bot protection on this runner (environment blocker, not a product defect)");
+          '
       - name: Upload HTML report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
