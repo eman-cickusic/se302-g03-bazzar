@@ -1,0 +1,18 @@
+{
+  "name": "se302-project-g03-bazzar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SE302 Course Project, Group G03: test design and Playwright automation for https://bazzar.ba/ (guest catalogue, search, filters, product details, variants and cart)",
+  "scripts": {
+    "test": "playwright test --project=chromium",
+    "test:smoke": "playwright test --project=chromium --grep @smoke",
+    "test:smoke:firefox": "playwright test --project=firefox --grep @smoke",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}
