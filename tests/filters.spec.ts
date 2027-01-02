@@ -70,4 +70,14 @@ test.describe('F3 Filters, sorting and pagination', () => {
       await expect(listing.cards).toHaveCount(PAGE_SIZE);
     });
   }
+
+  test('TC-17 clicking the "Akcije i popusti" checkbox applies the filter', async ({ listing, page }) => {
+    await listing.search(term);
+    await expect(listing.discountsFilter).not.toBeChecked();
+
+    await listing.applyFilter('Akcije i popusti');
+
+    await expect(page).toHaveURL(/discounts=true/);
+    await expect(listing.discountsFilter).toBeChecked();
+  });
 });
